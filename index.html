@@ -24,38 +24,43 @@
 
         :root {
             --bg-main: #050508;
-            --bg-card: #0f0f18;
-            --bg-hover: #161624;
+            --bg-card: rgba(15, 15, 24, 0.75);
+            --bg-hover: rgba(22, 22, 36, 0.85);
             --accent: #ff2a5f;
-            --accent-glow: rgba(255, 42, 95, 0.4);
+            --accent-glow: rgba(255, 42, 95, 0.45);
             --text-main: #ffffff;
             --text-dim: #9499b7;
             --border: rgba(255, 255, 255, 0.08);
-            --border-glow: rgba(255, 42, 95, 0.6);
+            --border-glow: rgba(255, 42, 95, 0.7);
             --success: #10b981;
             --success-glow: rgba(16, 185, 129, 0.4);
         }
 
         body[data-theme="purple"] {
             --accent: #a855f7;
-            --accent-glow: rgba(168, 85, 247, 0.4);
-            --border-glow: rgba(168, 85, 247, 0.6);
+            --accent-glow: rgba(168, 85, 247, 0.45);
+            --border-glow: rgba(168, 85, 247, 0.7);
         }
         body[data-theme="blue"] {
             --accent: #3b82f6;
-            --accent-glow: rgba(59, 130, 246, 0.4);
-            --border-glow: rgba(59, 130, 246, 0.6);
+            --accent-glow: rgba(59, 130, 246, 0.45);
+            --border-glow: rgba(59, 130, 246, 0.7);
         }
         body[data-theme="green"] {
             --accent: #10b981;
-            --accent-glow: rgba(16, 185, 129, 0.4);
-            --border-glow: rgba(16, 185, 129, 0.6);
+            --accent-glow: rgba(16, 185, 129, 0.45);
+            --border-glow: rgba(16, 185, 129, 0.7);
         }
         body[data-theme="oled"] {
             --bg-main: #000000;
-            --bg-card: #08080c;
-            --bg-hover: #12121a;
+            --bg-card: rgba(8, 8, 12, 0.85);
+            --bg-hover: rgba(18, 18, 26, 0.9);
             --border: rgba(255, 255, 255, 0.12);
+        }
+
+        /* 📜 Smooth Scrolling */
+        html {
+            scroll-behavior: smooth;
         }
 
         * {
@@ -66,12 +71,92 @@
             -webkit-tap-highlight-color: transparent;
         }
 
+        /* 🌌 Ambient Gradient & Background */
         body {
             background-color: var(--bg-main);
             color: var(--text-main);
             padding: 16px;
             overflow-x: hidden;
             min-height: 100vh;
+            position: relative;
+            background-image: 
+                radial-gradient(circle at 15% 20%, rgba(255, 42, 95, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 85% 80%, rgba(59, 130, 246, 0.06) 0%, transparent 40%);
+            background-attachment: fixed;
+            animation: ambientShift 18s ease infinite alternate;
+        }
+
+        @keyframes ambientShift {
+            0% { filter: hue-rotate(0deg); }
+            100% { filter: hue-rotate(15deg); }
+        }
+
+        /* 🔴 Particle Canvas Background */
+        #particleCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.6;
+        }
+
+        /* Wrap main app content above particles */
+        header, .controls-bar, .filter-section, .container, .admin-view-container, .profile-view-container, footer, .broadcast-banner {
+            position: relative;
+            z-index: 2;
+        }
+
+        /* 💫 Loading Animation (Splash Screen) */
+        #splashLoader {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #050508;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.6s ease, visibility 0.6s ease;
+        }
+        #splashLoader.fade-out {
+            opacity: 0;
+            visibility: hidden;
+        }
+        .splash-logo {
+            font-size: 38px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--accent);
+            text-shadow: 0 0 30px var(--accent-glow);
+            animation: splashPulse 1.8s ease-in-out infinite alternate;
+        }
+        @keyframes splashPulse {
+            0% { transform: scale(0.92); opacity: 0.7; }
+            100% { transform: scale(1.05); opacity: 1; }
+        }
+        .splash-bar {
+            width: 140px;
+            height: 3px;
+            background: var(--border);
+            border-radius: 4px;
+            margin-top: 16px;
+            overflow: hidden;
+            position: relative;
+        }
+        .splash-bar::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            animation: splashProgress 1.2s infinite;
+        }
+        @keyframes splashProgress {
+            0% { left: -100%; }
+            100% { left: 100%; }
         }
 
         /* Global Broadcast Banner */
@@ -88,21 +173,26 @@
             align-items: center;
             justify-content: space-between;
             box-shadow: 0 6px 20px var(--accent-glow);
+            animation: fadeInSlide 0.5s ease;
         }
         .broadcast-banner.active { display: flex; }
 
+        /* 🪟 Glassmorphism Header */
         header {
             display: flex;
             justify-content: space-between;
             align-items: center;
             padding: 14px 20px;
             margin-bottom: 20px;
-            background: rgba(15, 15, 24, 0.9);
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
             border: 1px solid var(--border);
             border-radius: 22px;
             box-shadow: 0 12px 35px rgba(0,0,0,0.6);
             flex-wrap: wrap;
             gap: 12px;
+            transition: all 0.3s ease;
         }
 
         .header-left {
@@ -124,15 +214,22 @@
             justify-content: center;
             cursor: pointer;
             transition: all 0.25s ease;
+            position: relative;
+            overflow: hidden;
         }
 
+        /* 👑 Text Glow */
         .logo {
             font-size: 22px;
             font-weight: 800;
             text-transform: uppercase;
             letter-spacing: 0.5px;
             color: var(--accent);
-            text-shadow: 0 0 15px var(--accent-glow);
+            text-shadow: 0 0 18px var(--accent-glow);
+            transition: text-shadow 0.3s ease;
+        }
+        .logo:hover {
+            text-shadow: 0 0 25px var(--accent), 0 0 10px var(--accent);
         }
 
         .header-right {
@@ -154,10 +251,13 @@
             display: flex;
             align-items: center;
             gap: 6px;
+            position: relative;
+            overflow: hidden;
         }
         .auth-nav-btn:hover {
             border-color: var(--accent);
             box-shadow: 0 0 15px var(--accent-glow);
+            transform: translateY(-1px);
         }
 
         .theme-selector {
@@ -168,6 +268,7 @@
             border: 1px solid var(--border);
             padding: 6px 10px;
             border-radius: 18px;
+            backdrop-filter: blur(10px);
         }
         .theme-dot {
             width: 14px;
@@ -175,9 +276,9 @@
             border-radius: 50%;
             cursor: pointer;
             border: 1px solid var(--border);
-            transition: transform 0.2s ease;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
         }
-        .theme-dot:hover { transform: scale(1.2); }
+        .theme-dot:hover { transform: scale(1.25); box-shadow: 0 0 10px var(--accent-glow); }
 
         .sidebar-overlay {
             position: fixed;
@@ -191,10 +292,13 @@
         }
         .sidebar-overlay.active { opacity: 1; visibility: visible; }
 
+        /* 🪟 Glassmorphism Sidebar */
         .sidebar {
             position: fixed;
             top: 0; left: -320px; width: 290px; height: 100%;
-            background: rgba(12, 12, 20, 0.98);
+            background: rgba(12, 12, 20, 0.92);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
             border-right: 1px solid var(--border);
             z-index: 1001;
             display: flex; flex-direction: column;
@@ -214,7 +318,9 @@
             background: var(--bg-hover); border: 1px solid var(--border);
             color: var(--text-dim); width: 38px; height: 38px; border-radius: 12px;
             cursor: pointer; display: flex; align-items: center; justify-content: center;
+            transition: all 0.2s;
         }
+        .sidebar-close-btn:hover { color: var(--text-main); border-color: var(--accent); }
 
         .sidebar-menu {
             padding: 18px 14px; display: flex; flex-direction: column; gap: 8px;
@@ -225,15 +331,23 @@
             padding: 13px 15px; color: var(--text-dim); background: transparent;
             border: none; border-radius: 14px; font-size: 13px; font-weight: 600;
             cursor: pointer; transition: all 0.25s ease;
+            position: relative;
+            overflow: hidden;
         }
         .sidebar-item-content { display: flex; align-items: center; gap: 14px; }
         .sidebar-item i.icon-box {
             font-size: 14px; width: 36px; height: 36px; border-radius: 12px;
             background: var(--bg-hover); display: flex; align-items: center; justify-content: center;
             color: var(--text-dim); border: 1px solid var(--border);
+            transition: all 0.2s;
         }
         .sidebar-item:hover {
-            background: var(--bg-hover); color: var(--text-main); transform: translateX(4px);
+            background: var(--bg-hover); color: var(--text-main); transform: translateX(6px);
+        }
+        .sidebar-item:hover i.icon-box {
+            color: var(--accent);
+            border-color: var(--accent);
+            box-shadow: 0 0 10px var(--accent-glow);
         }
 
         .controls-bar {
@@ -250,27 +364,34 @@
             position: relative;
         }
 
+        /* 🔍 Search Bar Animation */
         .search-box input {
             width: 100%;
             padding: 11px 16px 11px 44px;
             background: var(--bg-card);
+            backdrop-filter: blur(10px);
             border: 1px solid var(--border);
             border-radius: 14px;
             color: white;
             font-size: 13px;
             outline: none;
-            transition: all 0.3s ease;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
         .search-box input:focus {
             border-color: var(--accent);
             background: var(--bg-hover);
-            box-shadow: 0 0 20px var(--accent-glow);
+            box-shadow: 0 0 25px var(--accent-glow);
+            transform: scale(1.01);
         }
 
         .search-box i {
             position: absolute; left: 16px; top: 50%;
             transform: translateY(-50%); color: var(--text-dim); font-size: 14px;
+            transition: color 0.3s;
+        }
+        .search-box input:focus ~ i {
+            color: var(--accent);
         }
 
         .random-btn {
@@ -287,10 +408,12 @@
             align-items: center;
             gap: 8px;
             box-shadow: 0 6px 20px var(--accent-glow);
-            transition: transform 0.2s ease;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
             white-space: nowrap;
+            position: relative;
+            overflow: hidden;
         }
-        .random-btn:hover { transform: translateY(-2px); }
+        .random-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px var(--accent-glow); }
 
         .filter-section {
             max-width: 1250px;
@@ -308,8 +431,10 @@
             display: none;
         }
 
+        /* 🧭 Navbar Highlight */
         .filter-tab, .genre-tab, .dropdown-filter {
             background: var(--bg-card);
+            backdrop-filter: blur(10px);
             border: 1px solid var(--border);
             color: var(--text-dim);
             padding: 7px 12px;
@@ -324,12 +449,24 @@
             align-items: center;
             gap: 6px;
             height: 35px;
+            position: relative;
         }
         .filter-tab.active, .filter-tab:hover, .genre-tab.active, .genre-tab:hover, .dropdown-filter:focus, .dropdown-filter:hover {
             background: var(--bg-hover);
             color: var(--text-main);
             border-color: var(--accent);
-            box-shadow: 0 0 12px var(--accent-glow);
+            box-shadow: 0 0 15px var(--accent-glow);
+        }
+        .filter-tab.active::after, .genre-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -3px;
+            left: 10px;
+            right: 10px;
+            height: 2px;
+            background: var(--accent);
+            border-radius: 2px;
+            box-shadow: 0 0 8px var(--accent);
         }
 
         .dropdown-filter {
@@ -346,12 +483,19 @@
             color: var(--text-main);
         }
 
+        /* 🌀 Page Transition & ✨ Section Reveal */
         .container {
             max-width: 1250px;
             margin: 0 auto 40px auto;
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
             gap: 20px;
+            animation: fadeInSlideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes fadeInSlideUp {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
         }
 
         /* Admin Panel Styles */
@@ -359,11 +503,13 @@
             max-width: 1250px;
             margin: 0 auto 50px auto;
             background: var(--bg-card);
+            backdrop-filter: blur(16px);
             border: 1px solid var(--border);
             border-radius: 28px;
             padding: 30px;
             box-shadow: 0 20px 50px rgba(0,0,0,0.8);
             display: none;
+            animation: fadeInSlideUp 0.4s ease forwards;
         }
         .admin-view-container.active { display: block; }
         .admin-section-title {
@@ -407,6 +553,7 @@
             flex-direction: column;
             gap: 16px;
             width: 100%;
+            animation: fadeInSlideUp 0.4s ease forwards;
         }
         .status-header-block {
             padding: 10px 4px 20px 4px;
@@ -471,16 +618,18 @@
         }
         .service-card {
             background: var(--bg-card);
+            backdrop-filter: blur(10px);
             border: 1px solid var(--border);
             border-radius: 16px;
             padding: 18px 22px;
             display: flex;
             align-items: center;
             box-shadow: 0 4px 20px rgba(0,0,0,0.2);
-            transition: border-color 0.2s;
+            transition: border-color 0.2s, transform 0.2s;
         }
         .service-card:hover {
             border-color: var(--border-glow);
+            transform: translateY(-2px);
         }
         .service-info-row {
             width: 100%;
@@ -516,11 +665,13 @@
             max-width: 1250px;
             margin: 0 auto 50px auto;
             background: var(--bg-card);
+            backdrop-filter: blur(16px);
             border: 1px solid var(--border);
             border-radius: 28px;
             overflow: hidden;
             box-shadow: 0 20px 50px rgba(0,0,0,0.8);
             display: none;
+            animation: fadeInSlideUp 0.4s ease forwards;
         }
         .profile-view-container.active {
             display: block;
@@ -617,7 +768,6 @@
             align-items: center;
             gap: 8px;
         }
-
         .edit-profile-btn:hover {
             border-color: var(--accent);
             box-shadow: 0 0 15px var(--accent-glow);
@@ -685,12 +835,6 @@
             background: linear-gradient(135deg, var(--accent), #ff4d79);
             color: white;
             box-shadow: 0 6px 20px var(--accent-glow);
-        }
-
-        .p-tab-btn:hover:not(.active) {
-            background: var(--bg-hover);
-            color: var(--text-main);
-            border-color: var(--border);
         }
 
         .profile-content-grid {
@@ -778,23 +922,40 @@
         .skeleton-line.short { width: 60%; }
         .skeleton-line.long { width: 100%; height: 35px; margin-top: auto; border-radius: 14px; }
 
+        /* 🎴 Anime Card Hover, 🖼️ Poster Zoom, 🌑 Hover Darkening, ✨ Hover Shine */
         .anime-card {
             background-color: var(--bg-card);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
             border: 1px solid var(--border);
             border-radius: 22px;
             overflow: hidden;
             display: flex;
             flex-direction: column;
             position: relative;
-            transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, box-shadow 0.3s ease;
             box-shadow: 0 10px 30px rgba(0,0,0,0.4);
             cursor: pointer;
         }
 
+        .anime-card::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -150%; width: 150%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+            transition: none;
+            pointer-events: none;
+        }
+
         .anime-card:hover {
-            transform: translateY(-6px);
+            transform: translateY(-8px) scale(1.01);
             border-color: var(--border-glow);
-            box-shadow: 0 16px 40px var(--accent-glow);
+            box-shadow: 0 20px 45px var(--accent-glow);
+        }
+
+        .anime-card:hover::after {
+            left: 150%;
+            transition: all 0.7s ease-in-out;
         }
 
         .card-cover {
@@ -805,15 +966,30 @@
             overflow: hidden;
         }
 
+        /* 🌑 Hover Darkening vignette overlay */
+        .card-cover::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.1), rgba(0,0,0,0.6));
+            z-index: 1;
+            opacity: 0.7;
+            transition: opacity 0.3s ease;
+        }
+        .anime-card:hover .card-cover::before {
+            opacity: 0.4;
+        }
+
+        /* 🖼️ Poster Zoom */
         .card-cover img {
             width: 100%;
             height: 100%;
             object-fit: cover;
-            transition: transform 0.4s ease;
+            transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
         .anime-card:hover .card-cover img {
-            transform: scale(1.06);
+            transform: scale(1.08);
         }
 
         .card-badges-absolute {
@@ -840,6 +1016,7 @@
         .badge.rating { background: rgba(255, 215, 0, 0.15); color: #ffd700; border-color: rgba(255,215,0,0.3); }
         .badge.season { background: rgba(255, 42, 95, 0.2); color: var(--accent); border-color: var(--border-glow); }
 
+        /* ❤️ Favorite Pop Animation */
         .bookmark-btn {
             position: absolute;
             top: 12px;
@@ -859,10 +1036,20 @@
             z-index: 2;
             transition: all 0.2s;
         }
-        .bookmark-btn:hover, .bookmark-btn.active {
+        .bookmark-btn:hover {
             color: var(--accent);
             border-color: var(--accent);
-            background: rgba(255, 42, 95, 0.2);
+        }
+        .bookmark-btn.active {
+            color: var(--accent);
+            border-color: var(--accent);
+            background: rgba(255, 42, 95, 0.25);
+            animation: favoritePop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes favoritePop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.35); }
+            100% { transform: scale(1); }
         }
 
         .card-body {
@@ -911,28 +1098,48 @@
             border: none;
             width: 100%;
             margin-top: auto;
-            transition: opacity 0.2s;
+            transition: opacity 0.2s, transform 0.2s;
+            position: relative;
+            overflow: hidden;
         }
-        .anisakura-btn:hover { opacity: 0.9; }
+        .anisakura-btn:hover { opacity: 0.9; transform: translateY(-1px); }
 
+        /* 🔥 Button Ripple Effect */
+        .ripple-effect {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            transform: scale(0);
+            animation: rippleAnim 0.6s linear;
+            pointer-events: none;
+        }
+        @keyframes rippleAnim {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+
+        /* 🎬 Modal Animation (Fade + Zoom) */
         .modal-overlay {
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(5, 5, 8, 0.8);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
+            background: rgba(5, 5, 8, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
             z-index: 2000;
             display: flex;
             align-items: center;
             justify-content: center;
             padding: 20px;
             opacity: 0; visibility: hidden;
-            transition: opacity 0.25s ease, visibility 0.25s ease;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
         }
         .modal-overlay.active { opacity: 1; visibility: visible; }
 
         .modal-content {
             background: var(--bg-card);
+            backdrop-filter: blur(20px);
             border: 1px solid var(--border);
             border-radius: 24px;
             width: 100%;
@@ -942,10 +1149,14 @@
             padding: 24px;
             position: relative;
             box-shadow: 0 25px 50px rgba(0,0,0,0.8);
-            transform: scale(0.95);
-            transition: transform 0.25s ease;
+            transform: scale(0.85) translateY(20px);
+            opacity: 0;
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease;
         }
-        .modal-overlay.active .modal-content { transform: scale(1); }
+        .modal-overlay.active .modal-content {
+            transform: scale(1) translateY(0);
+            opacity: 1;
+        }
 
         .modal-close {
             position: absolute;
@@ -958,6 +1169,7 @@
             cursor: pointer;
             display: flex; align-items: center; justify-content: center;
             z-index: 10;
+            transition: all 0.2s;
         }
         .modal-close:hover { color: var(--text-main); border-color: var(--accent); }
 
@@ -1071,6 +1283,7 @@
         .note-save-btn:hover {
             border-color: var(--accent);
             background: var(--accent);
+            color: white;
         }
 
         .auth-form-group {
@@ -1111,10 +1324,12 @@
             font-weight: 700;
             cursor: pointer;
             box-shadow: 0 6px 20px var(--accent-glow);
-            transition: opacity 0.2s;
+            transition: opacity 0.2s, transform 0.2s;
             margin-top: 6px;
+            position: relative;
+            overflow: hidden;
         }
-        .auth-submit-btn:hover { opacity: 0.9; }
+        .auth-submit-btn:hover { opacity: 0.9; transform: translateY(-1px); }
         .auth-switch-text {
             text-align: center;
             font-size: 12px;
@@ -1128,15 +1343,59 @@
         }
         .auth-switch-text span:hover { text-decoration: underline; }
 
+        /* 🔝 Back-to-Top Animation */
+        #backToTopBtn {
+            position: fixed;
+            bottom: 25px; right: 25px;
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            color: var(--accent);
+            width: 45px; height: 45px;
+            border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+            z-index: 1500;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            opacity: 0; visibility: hidden;
+            transform: translateY(15px);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        #backToTopBtn.active {
+            opacity: 1; visibility: visible;
+            transform: translateY(0);
+        }
+        #backToTopBtn:hover {
+            border-color: var(--accent);
+            background: var(--accent);
+            color: white;
+            box-shadow: 0 0 20px var(--accent-glow);
+            transform: translateY(-3px);
+        }
+
         footer {
             text-align: center; padding: 35px 10px 15px; color: var(--text-dim);
             font-size: 10.5px; border-top: 1px solid var(--border); margin-top: 40px;
             text-transform: uppercase; letter-spacing: 2px; font-weight: 600;
         }
-        footer span { color: var(--accent); font-weight: 800; }
+        footer span { color: var(--accent); font-weight: 800; text-shadow: 0 0 10px var(--accent-glow); }
     </style>
 </head>
 <body>
+
+    <!-- 💫 Loading Animation (Splash Screen) -->
+    <div id="splashLoader">
+        <div class="splash-logo">Ryncolly</div>
+        <div class="splash-bar"></div>
+    </div>
+
+    <!-- 🔴 Particle Canvas Background -->
+    <canvas id="particleCanvas"></canvas>
+
+    <!-- 🔝 Back-to-Top Animation Button -->
+    <button id="backToTopBtn" onclick="scrollToTop()" title="Back to Top">
+        <i class="fas fa-arrow-up"></i>
+    </button>
 
     <!-- Global Broadcast Banner -->
     <div class="broadcast-banner" id="globalBroadcastBanner">
@@ -1168,7 +1427,7 @@
             <div class="sidebar-item" onclick="toggleSidebar(); switchTab('profile')">
                 <div class="sidebar-item-content"><i class="fas fa-user icon-box"></i><span>My Profile</span></div>
             </div>
-            <!-- Admin Panel Menu Item (Hidden by default unless owner Ryncolly logs in) -->
+            <!-- Admin Panel Menu Item -->
             <div class="sidebar-item" id="sidebarAdminBtn" style="display:none;" onclick="toggleSidebar(); switchTab('admin')">
                 <div class="sidebar-item-content"><i class="fas fa-shield-alt icon-box" style="color:var(--accent);"></i><span>Admin Panel</span></div>
             </div>
@@ -1221,7 +1480,7 @@
         <div class="filter-tab" id="tab-watchlist" onclick="switchTab('watchlist')"><i class="fas fa-bookmark"></i> Watchlist</div>
         <div class="filter-tab" id="tab-statuspage" onclick="switchTab('statuspage')"><i class="fas fa-server"></i> Status</div>
         <div class="filter-tab" id="tab-profile" onclick="switchTab('profile')"><i class="fas fa-user"></i> Profile</div>
-        <!-- Admin Filter Tab (Hidden unless owner Ryncolly logs in) -->
+        <!-- Admin Filter Tab -->
         <div class="filter-tab" id="tab-admin" style="display:none; border-color:var(--accent); color:var(--accent);" onclick="switchTab('admin')"><i class="fas fa-shield-alt"></i> Admin Panel</div>
         
         <div class="genre-tab active" onclick="filterByGenre('All')">All Genres</div>
@@ -1356,7 +1615,7 @@
     <div class="container" id="animeContainer"></div>
 
     <footer>
-        Ryncolly Engine v7.5 • <span>Ryncolly</span>
+        Ryncolly Engine v7.6 • <span>Ryncolly</span>
     </footer>
 
     <script>
@@ -1370,6 +1629,97 @@
 
         let tempAvatarBase64 = '';
         let tempBannerBase64 = '';
+
+        /* 🔴 Particle Background System */
+        const canvas = document.getElementById('particleCanvas');
+        const ctx = canvas.getContext('2d');
+        let particlesArray = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2.2 + 0.6;
+                this.speedX = (Math.random() - 0.5) * 0.4;
+                this.speedY = (Math.random() - 0.5) * 0.4 - 0.2;
+                this.opacity = Math.random() * 0.5 + 0.2;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.x < 0) this.x = canvas.width;
+                if (this.x > canvas.width) this.x = 0;
+                if (this.y < 0) this.y = canvas.height;
+                if (this.y > canvas.height) this.y = 0;
+            }
+            draw() {
+                ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#ff2a5f';
+                ctx.globalAlpha = this.opacity;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particlesArray = [];
+            const numParticles = Math.floor((window.innerWidth * window.innerHeight) / 18000);
+            for (let i = 0; i < numParticles; i++) {
+                particlesArray.push(new Particle());
+            }
+        }
+        initParticles();
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particlesArray.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        /* 🔥 Button Ripple Effect Handler */
+        document.addEventListener('click', function(e) {
+            const target = e.target.closest('button');
+            if (target && !target.classList.contains('no-ripple')) {
+                const circle = document.createElement('span');
+                const diameter = Math.max(target.clientWidth, target.clientHeight);
+                const radius = diameter / 2;
+                circle.style.width = circle.style.height = `${diameter}px`;
+                circle.style.left = `${e.clientX - target.getBoundingClientRect().left - radius}px`;
+                circle.style.top = `${e.clientY - target.getBoundingClientRect().top - radius}px`;
+                circle.classList.add('ripple-effect');
+                
+                const ripple = target.getElementsByClassName('ripple-effect')[0];
+                if (ripple) ripple.remove();
+                
+                target.appendChild(circle);
+                setTimeout(() => circle.remove(), 600);
+            }
+        });
+
+        /* 🔝 Back-to-Top Scroll Listener */
+        window.addEventListener('scroll', () => {
+            const btn = document.getElementById('backToTopBtn');
+            if (window.scrollY > 350) {
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+            }
+        });
+
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
 
         function toggleSidebar() {
             document.getElementById('appSidebar').classList.toggle('active');
@@ -2255,6 +2605,12 @@
             checkAdminPrivileges();
             displayBroadcastBanner();
             searchAnimeFromAniList();
+
+            // 💫 Hide Splash Screen loader smoothly after window loads
+            setTimeout(() => {
+                const loader = document.getElementById('splashLoader');
+                if(loader) loader.classList.add('fade-out');
+            }, 600);
         }
     </script>
 </body>
